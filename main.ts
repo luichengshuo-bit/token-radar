@@ -114,15 +114,15 @@ function main() {
 
   const { board, radar } = buildRadar(snapshot);
 
-  // Deterministic tie-breaking for board rows if implied values are equal (sort fallback: name, then chain)
+  // Deterministic ordering makes boards reproducible.
+  function compareByImpliedValue(a: any, b: any): number {
+    return ((b.implied_usd ?? 0) - (a.implied_usd ?? 0)) ||
+           (a.name || '').localeCompare(b.name || '') ||
+           (a.chain || '').localeCompare(b.chain || '');
+  }
+
   if (Array.isArray(board)) {
-    board.sort((a: any, b: any) => {
-      const valDiff = (b.implied_usd ?? 0) - (a.implied_usd ?? 0);
-      if (valDiff !== 0) return valDiff;
-      const nameDiff = (a.name || '').localeCompare(b.name || '');
-      if (nameDiff !== 0) return nameDiff;
-      return (a.chain || '').localeCompare(b.chain || '');
-    });
+    board.sort(compareByImpliedValue);
   }
 
   // 2. Check for board issues
