@@ -1,7 +1,8 @@
 // ============================================================================
 // Token Launch Radar Entry
-// Processes a snapshot, builds a radar, generates board data, dossiers, and
-// validates assets for the makefun platform.
+// Pipeline: Reads raw input snapshot -> parses & validates schema -> builds
+// radar metrics & board rows -> outputs core assets (board.json, data.js) ->
+// stages and validates static assets -> compiles final verifiable dossier.json.
 //
 // Local run command:
 // mkdir -p out && MAKEFUN_OUTPUT_DIR=out node --experimental-strip-types main.ts --input ../input/snapshot.json
@@ -92,6 +93,12 @@ function main() {
     process.exit(2);
   }
 
+  // Guard against empty or malformed snapshots
+  if (!snapshotRaw || snapshotRaw.trim().length === 0) {
+    console.error(`Error: Snapshot file at ${inputPath} is empty.`);
+    process.exit(1);
+  }
+
   let snapshot: any;
   try {
     snapshot = parseSnapshot(snapshotRaw);
@@ -100,7 +107,23 @@ function main() {
     process.exit(1);
   }
 
+  if (!snapshot || typeof snapshot !== 'object' || (!snapshot.protocols && !snapshot.watchlist)) {
+    console.error(`Error: Malformed snapshot structure (missing expected protocols/watchlist arrays).`);
+    process.exit(1);
+  }
+
   const { board, radar } = buildRadar(snapshot);
+
+  // Deterministic tie-breaking for board rows if implied values are equal (sort fallback: name, then chain)
+  if (Array.isArray(board)) {
+    board.sort((a: any, b: any) => {
+      const valDiff = (b.implied_usd ?? 0) - (a.implied_usd ?? 0);
+      if (valDiff !== 0) return valDiff;
+      const nameDiff = (a.name || '').localeCompare(b.name || '');
+      if (nameDiff !== 0) return nameDiff;
+      return (a.chain || '').localeCompare(b.chain || '');
+    });
+  }
 
   // 2. Check for board issues
   const issue = boardIssue(board, snapshot);
