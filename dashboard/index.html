@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Token Launch Radar — pre-token protocols ranked by implied value</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <svg class="radar-mark" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.3"></circle>
+        <circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.5"></circle>
+        <circle cx="16" cy="16" r="4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.8"></circle>
+        <path d="M16 16 L28 16 A12 12 0 0 0 16 4 Z" fill="currentColor" fill-opacity="0.25"></path>
+        <circle cx="16" cy="16" r="2" fill="currentColor"></circle>
+      </svg>
+      <div>
+        <h1>Token Launch Radar</h1>
+        <p class="subtitle">Scoring pre-token protocols by economic footprint and structural likelihood</p>
+      </div>
+    </div>
+    <div class="meta">
+      <span id="prov">Loading snapshot provenance...</span>
+      <span id="model-pill" class="pill">Model v2.4</span>
+    </div>
+  </header>
+
+  <section class="stats-strip">
+    <div class="stat-card">
+      <span class="stat-val" id="stat-total">—</span>
+      <span class="stat-lbl">Tracked Candidates</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-val" id="stat-rows">—</span>
+      <span class="stat-lbl">Filtered Showing</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-val" id="stat-watchlist">—</span>
+      <span class="stat-lbl">Watchlisted</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-val" id="stat-live">—</span>
+      <span class="stat-lbl">Live Sets-Aside</span>
+    </div>
+  </section>
+
+  <details class="method">
+    <summary><strong>Methodology & Model Calibration</strong> <span class="method-hint">(Click to collapse)</span></summary>
+    <div class="method-grid">
+      <p><strong>Candidate Universe:</strong> Candidates are decentralized protocols that currently record no native governance or utility token. We strictly exclude wrapped tokens, liquid staking derivatives, centralized exchange products, and direct version-siblings of protocols that already issue a live token.</p>
+      <p><strong>Implied Value Formula:</strong> The core valuation is derived as <br><code>TVL × Category Multiple × Age Factor × Momentum Factor × Chain Factor</code>.<br>This projects what a protocol's fully diluted valuation (FDV) might be if it launched a token today, benchmarked against comparable peers.</p>
+      <p><strong>Category Multiples:</strong> Multiples are calculated from the median Market Cap / TVL ratio of live-token protocols within the same vertical. To prevent outlier distortion in sparse sectors, category multiples are Bayesian-shrunk toward the global median.</p>
+      <p><strong>Structural Factors:</strong> Age rewards longevity and protocol maturity up to a saturation point. Momentum tracks 7-day TVL growth velocity. Chain factors weigh ecosystem user liquidity depth and historical airdrop propensity.</p>
+      <p><strong>Farm Plans & Disclaimers:</strong> Actionable engagement plans are synthesized per category offering cost and time guidance. <em>These plans never promise a token or retroactive reward.</em> They outline user-activity paths based solely on historical precedent.</p>
+      <p><strong>Terminology Note:</strong> The phrase "records no token" denotes the absence of a confirmed, trading, on-chain utility/governance asset listed in major trackers at the time of the snapshot.</p>
+    </div>
+    <div id="calib"></div>
+  </details>
+
+  <div class="filter-bar">
+    <div class="search-wrap">
+      <input type="search" id="q" placeholder="Search name, slug or chain" aria-label="Search protocols">
+    </div>
+    <div class="selects-wrap">
+      <select id="f-cat" aria-label="Filter by category"><option value="">All Categories</option></select>
+      <select id="f-chain" aria-label="Filter by chain"><option value="">All Chains</option></select>
+      <select id="f-tier" aria-label="Filter by tier"><option value="">All Tiers</option></select>
+    </div>
+    <div class="actions-wrap">
+      <button id="f-wl" class="btn-toggle" aria-pressed="false">⭐ Watchlist Only</button>
+      <select id="f-sort" aria-label="Sort protocols">
+        <option value="implied-desc">Sort: Implied Value (High to Low)</option>
+        <option value="tvl-desc">Sort: TVL (High to Low)</option>
+        <option value="momentum-desc">Sort: Momentum 7d (High to Low)</option>
+        <option value="age-desc">Sort: Age (Oldest)</option>
+        <option value="name-asc">Sort: Name (A to Z)</option>
+      </select>
+      <span id="count" class="count-badge">0 protocols</span>
+    </div>
+  </div>
+
+  <div class="table-container">
+    <table id="board">
+      <thead>
+        <tr>
+          <th><button class="th-sort" data-key="rank">#</button></th>
+          <th><button class="th-sort" data-key="name">Protocol</button></th>
+          <th><button class="th-sort" data-key="category">Category</button></th>
+          <th><button class="th-sort" data-key="chains">Chains</button></th>
+          <th class="num"><button class="th-sort" data-key="tvl">TVL</button></th>
+          <th class="num"><button class="th-sort" data-key="impliedValue">Implied value</button></th>
+          <th class="num"><button class="th-sort" data-key="valueTvl">Value/TVL</button></th>
+          <th class="num"><button class="th-sort" data-key="momentum">7d</button></th>
+          <th><button class="th-sort" data-key="tier">Tier</button></th>
+        </tr>
+      </thead>
+      <tbody id="rows">
+        <!-- Rendered by app.js -->
+      </tbody>
+    </table>
+    <p id="empty" hidden class="empty-state">No pre-token protocols match your current filter criteria.</p>
+  </div>
+
+  <aside id="drawer" hidden>
+    <div class="drawer-header">
+      <h2>Protocol Details</h2>
+      <button id="drawer-close" aria-label="Close drawer">×</button>
+    </div>
+    <div id="drawer-body">
+      <!-- Rendered by app.js -->
+    </div>
+  </aside>
+
+  <section class="live">
+    <div class="live-header">
+      <h2>Already trading — set aside</h2>
+      <p>Protocols excluded from pre-token rankings because they already maintain a live circulating token.</p>
+    </div>
+    <div class="table-container">
+      <table id="live-table">
+        <thead>
+          <tr>
+            <th>Protocol</th>
+            <th>Symbol</th>
+            <th>Category</th>
+            <th class="num">TVL</th>
+            <th class="num">Market cap</th>
+            <th class="num">Mcap/TVL</th>
+          </tr>
+        </thead>
+        <tbody id="live-rows">
+          <!-- Rendered by app.js -->
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-content">
+      <p id="footer-prov">Snapshot provenance loaded dynamically.</p>
+      <p>Implied values are this radar's model estimates from the frozen snapshot, not predictions that a token will be issued.</p>
+    </div>
+  </footer>
+
+  <script src="../data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
